@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover, maximum-scale=1.0">
+    <title>Conversor Universal Pro</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .app {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 14px 16px;
+            gap: 12px;
+            background: #0a0a0a;
+        }
+        .section { width: 100%; }
+        .section-label {
+            color: #888; font-size: 10px; text-transform: uppercase; letter-spacing: 1px;
+            margin-bottom: 6px; text-align: center;
+        }
+        .lang-bar { display: flex; gap: 10px; justify-content: center; }
+        .lang-btn {
+            flex: 1; max-width: 130px; padding: 11px 0; border: none; border-radius: 22px;
+            cursor: pointer; font-weight: 600; font-size: 12px; transition: all 0.3s; text-align: center;
+            background: #1a1a1a; color: #999;
+        }
+        .lang-btn.active { background: #6C63FF; color: #fff; }
+        h1 { text-align: center; font-size: 22px; font-weight: 800; margin: 0; color: #fff; }
+        .category-scroll { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+        .category-scroll::-webkit-scrollbar { display: none; }
+        .cat-btn {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 4px; padding: 10px 14px; border-radius: 16px; border: none;
+            font-size: 10px; font-weight: 600; cursor: pointer; transition: all 0.3s;
+            flex: 1; min-width: 70px;
+            background: #1a1a1a; color: #aaa;
+        }
+        .cat-btn .cat-icon { font-size: 20px; }
+        .cat-btn.active { background: #6C63FF; color: #fff; flex: 1.3; }
+        .converter-box {
+            background: #111; border: 1px solid #1a1a1a;
+            border-radius: 20px; padding: 16px; flex: 1; display: flex;
+            flex-direction: column; gap: 12px; min-height: 0;
+        }
+        .input-row { display: flex; gap: 10px; align-items: center; }
+        .input-row input {
+            flex: 1; padding: 14px 16px; border-radius: 14px; font-size: 16px;
+            font-weight: 600; font-family: inherit; outline: none; transition: all 0.3s; min-width: 0;
+            background: #0a0a0a; color: #fff; border: 2px solid #222;
+        }
+        .input-row select {
+            flex: 1; padding: 14px 12px; border-radius: 14px; font-size: 14px;
+            font-weight: 600; font-family: inherit; outline: none; appearance: none; -webkit-appearance: none;
+            background: #0a0a0a; color: #fff; border: 2px solid #222;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath fill='%23aaa' d='M5 7L1 3h8z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 10px center; min-width: 0;
+        }
+        .actions-row { display: flex; gap: 12px; align-items: center; justify-content: center; }
+        .swap-btn {
+            width: 44px; height: 44px; border-radius: 50%; font-size: 20px; cursor: pointer;
+            transition: all 0.3s; display: flex; align-items: center; justify-content: center;
+            background: #0a0a0a; color: #aaa; border: 2px solid #222;
+            flex-shrink: 0;
+        }
+        .precision-group { display: flex; gap: 8px; align-items: center; }
+        .precision-label { color: #aaa; font-size: 11px; font-weight: 600; margin-right: 4px; }
+        .precision-btn {
+            padding: 8px 12px; border-radius: 12px; font-size: 11px; font-weight: 600;
+            cursor: pointer; transition: all 0.3s;
+            background: #1a1a1a; color: #999; border: 1px solid #333;
+        }
+        .precision-btn.active { background: #6C63FF; border-color: #6C63FF; color: #fff; }
+        .result-box {
+            background: linear-gradient(135deg, #6C63FF, #8B83FF); border-radius: 16px;
+            padding: 16px; text-align: center;
+        }
+        .result-box .result-label {
+            font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.7);
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .result-box .result-value {
+            font-size: 36px; font-weight: 800; color: #fff; cursor: pointer; transition: 0.2s;
+        }
+        .result-box .copy-hint { font-size: 9px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+        .history-box {
+            background: #111; border: 1px solid #1a1a1a;
+            border-radius: 14px; padding: 10px 12px; flex: 1; min-height: 0;
+            overflow-y: auto; display: flex; flex-direction: column;
+        }
+        .history-box .history-title {
+            font-size: 10px; color: #666; text-transform: uppercase; letter-spacing: 1px;
+            margin-bottom: 6px; text-align: center; flex-shrink: 0;
+        }
+        .history-box .history-list-inner { flex: 1; overflow-y: auto; min-height: 0; }
+        .history-box .history-item {
+            font-size: 11px; color: #aaa; padding: 4px 0;
+            border-bottom: 1px solid #1a1a1a; text-align: center;
+        }
+        .bottom-bar { display: flex; justify-content: center; }
+        .action-btn {
+            padding: 12px 24px; border-radius: 24px;
+            font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s;
+            background: #1a1a1a; color: #aaa; border: 1px solid #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="section">
+            <div class="section-label" id="langLabel">🌐 Escolha o idioma</div>
+            <div class="lang-bar">
+                <button class="lang-btn active" onclick="setLang('pt')">🇧🇷 Português</button>
+                <button class="lang-btn" onclick="setLang('en')">🇺🇸 English</button>
+                <button class="lang-btn" onclick="setLang('es')">🇪🇸 Español</button>
+            </div>
+        </div>
+
+        <h1 id="title">🔄 Conversor Universal</h1>
+
+        <div class="section">
+            <div class="section-label" id="catLabel">📂 Selecione a categoria</div>
+            <div class="category-scroll" id="categoryScroll"></div>
+        </div>
+
+        <div class="converter-box">
+            <div class="input-row">
+                <input type="number" id="inputValue" placeholder="0" value="1" oninput="convert()">
+                <select id="fromUnit" onchange="convert()"></select>
+            </div>
+            <div class="actions-row">
+                <button class="swap-btn" onclick="swapUnits()" title="Inverter unidades">⇅</button>
+                <div class="precision-group">
+                    <span class="precision-label" id="decimalLabel">Decimais:</span>
+                    <button class="precision-btn active" onclick="setPrecision(2)">0.00</button>
+                    <button class="precision-btn" onclick="setPrecision(4)">0.0000</button>
+                    <button class="precision-btn" onclick="setPrecision(6)">0.000000</button>
+                </div>
+            </div>
+            <div class="result-box">
+                <div class="result-label" id="resultLabel">Resultado</div>
+                <div class="result-value" id="outputValue" onclick="copyResult()">—</div>
+                <div class="copy-hint" id="copyHint">Toque no número para copiar</div>
+            </div>
+            <div class="input-row">
+                <select id="toUnit" onchange="convert()"></select>
+            </div>
+            <div class="history-box">
+                <div class="history-title" id="historyTitle">📋 Últimas 5 conversões</div>
+                <div class="history-list-inner" id="historyList"></div>
+            </div>
+        </div>
+
+        <div class="bottom-bar">
+            <button class="action-btn" id="btnClearHistory" onclick="clearConvHistory()">🗑️ Limpar histórico</button>
+        </div>
+    </div>
+
+    <script>
+        var currentLang = localStorage.getItem('convLang') || 'pt';
+        var currentCategory = 'length';
+        var precision = parseInt(localStorage.getItem('convPrecision') || '2');
+        var convHistoryData = JSON.parse(localStorage.getItem('convHistoryData') || '[]');
+
+        var units = {
+            length: { icon:'📏', name:{pt:'Comprimento',en:'Length',es:'Longitud'}, units:{ m:{name:{pt:'Metro',en:'Meter',es:'Metro'},factor:1}, km:{name:{pt:'Quilômetro',en:'Kilometer',es:'Kilómetro'},factor:1000}, cm:{name:{pt:'Centímetro',en:'Centimeter',es:'Centímetro'},factor:0.01}, mm:{name:{pt:'Milímetro',en:'Millimeter',es:'Milímetro'},factor:0.001}, mi:{name:{pt:'Milha',en:'Mile',es:'Milla'},factor:1609.34}, ft:{name:{pt:'Pé',en:'Foot',es:'Pie'},factor:0.3048}, in:{name:{pt:'Polegada',en:'Inch',es:'Pulgada'},factor:0.0254}, yd:{name:{pt:'Jarda',en:'Yard',es:'Yarda'},factor:0.9144} } },
+            weight:{ icon:'⚖️', name:{pt:'Peso',en:'Weight',es:'Peso'}, units:{ kg:{name:{pt:'Quilograma',en:'Kilogram',es:'Kilogramo'},factor:1}, g:{name:{pt:'Grama',en:'Gram',es:'Gramo'},factor:0.001}, mg:{name:{pt:'Miligrama',en:'Milligram',es:'Miligramo'},factor:0.000001}, lb:{name:{pt:'Libra',en:'Pound',es:'Libra'},factor:0.453592}, oz:{name:{pt:'Onça',en:'Ounce',es:'Onza'},factor:0.0283495}, ton:{name:{pt:'Tonelada',en:'Ton',es:'Tonelada'},factor:1000} } },
+            temperature:{ icon:'🌡️', name:{pt:'Temperatura',en:'Temperature',es:'Temperatura'}, units:{ c:{name:{pt:'Celsius',en:'Celsius',es:'Celsius'}}, f:{name:{pt:'Fahrenheit',en:'Fahrenheit',es:'Fahrenheit'}}, k:{name:{pt:'Kelvin',en:'Kelvin',es:'Kelvin'}} } },
+            volume:{ icon:'🧪', name:{pt:'Volume',en:'Volume',es:'Volumen'}, units:{ l:{name:{pt:'Litro',en:'Liter',es:'Litro'},factor:1}, ml:{name:{pt:'Mililitro',en:'Milliliter',es:'Mililitro'},factor:0.001}, gal:{name:{pt:'Galão (EUA)',en:'Gallon (US)',es:'Galón (EE.UU.)'},factor:3.78541}, cup:{name:{pt:'Xícara',en:'Cup',es:'Taza'},factor:0.24}, floz:{name:{pt:'Onça fluída',en:'Fluid ounce',es:'Onza líquida'},factor:0.0295735} } },
+            area:{ icon:'📐', name:{pt:'Área',en:'Area',es:'Área'}, units:{ m2:{name:{pt:'Metro quadrado',en:'Square meter',es:'Metro cuadrado'},factor:1}, km2:{name:{pt:'Quilômetro quadrado',en:'Square kilometer',es:'Kilómetro cuadrado'},factor:1000000}, ha:{name:{pt:'Hectare',en:'Hectare',es:'Hectárea'},factor:10000}, acre:{name:{pt:'Acre',en:'Acre',es:'Acre'},factor:4046.86}, ft2:{name:{pt:'Pé quadrado',en:'Square foot',es:'Pie cuadrado'},factor:0.092903} } },
+            speed:{ icon:'🚀', name:{pt:'Velocidade',en:'Speed',es:'Velocidad'}, units:{ kmh:{name:{pt:'km/h',en:'km/h',es:'km/h'},factor:1}, ms:{name:{pt:'m/s',en:'m/s',es:'m/s'},factor:3.6}, mph:{name:{pt:'mph',en:'mph',es:'mph'},factor:1.60934}, knot:{name:{pt:'Nó',en:'Knot',es:'Nudo'},factor:1.852} } },
+            time:{ icon:'⏱️', name:{pt:'Tempo',en:'Time',es:'Tiempo'}, units:{ s:{name:{pt:'Segundo',en:'Second',es:'Segundo'},factor:1}, min:{name:{pt:'Minuto',en:'Minute',es:'Minuto'},factor:60}, h:{name:{pt:'Hora',en:'Hour',es:'Hora'},factor:3600}, day:{name:{pt:'Dia',en:'Day',es:'Día'},factor:86400}, week:{name:{pt:'Semana',en:'Week',es:'Semana'},factor:604800} } },
+            digital:{ icon:'💾', name:{pt:'Armazenamento',en:'Storage',es:'Almacenamiento'}, units:{ b:{name:{pt:'Byte',en:'Byte',es:'Byte'},factor:1}, kb:{name:{pt:'Kilobyte',en:'Kilobyte',es:'Kilobyte'},factor:1024}, mb:{name:{pt:'Megabyte',en:'Megabyte',es:'Megabyte'},factor:1048576}, gb:{name:{pt:'Gigabyte',en:'Gigabyte',es:'Gigabyte'},factor:1073741824}, tb:{name:{pt:'Terabyte',en:'Terabyte',es:'Terabyte'},factor:1099511627776} } }
+        };
+
+        var translations = {
+            langLabel: { pt:'🌐 Escolha o idioma', en:'🌐 Choose language', es:'🌐 Elige idioma' },
+            title: { pt:'🔄 Conversor Universal', en:'🔄 Universal Converter', es:'🔄 Conversor Universal' },
+            catLabel: { pt:'📂 Selecione a categoria', en:'📂 Select category', es:'📂 Selecciona categoría' },
+            decimalLabel: { pt:'Decimais:', en:'Decimals:', es:'Decimales:' },
+            resultLabel: { pt:'Resultado', en:'Result', es:'Resultado' },
+            copyHint: { pt:'Toque no número para copiar', en:'Tap number to copy', es:'Toca el número para copiar' },
+            historyTitle: { pt:'📋 Últimas 5 conversões', en:'📋 Last 5 conversions', es:'📋 Últimas 5 conversiones' },
+            btnClearHistory: { pt:'🗑️ Limpar histórico', en:'🗑️ Clear history', es:'🗑️ Limpiar historial' },
+            noHistory: { pt:'Nenhuma conversão ainda', en:'No conversions yet', es:'Ninguna conversión aún' }
+        };
+
+        function updateAllTranslations() {
+            document.getElementById('langLabel').textContent = translations.langLabel[currentLang];
+            document.getElementById('title').textContent = translations.title[currentLang];
+            document.getElementById('catLabel').textContent = translations.catLabel[currentLang];
+            document.getElementById('decimalLabel').textContent = translations.decimalLabel[currentLang];
+            document.getElementById('resultLabel').textContent = translations.resultLabel[currentLang];
+            document.getElementById('copyHint').textContent = translations.copyHint[currentLang];
+            document.getElementById('historyTitle').textContent = translations.historyTitle[currentLang];
+            var btnClear = document.getElementById('btnClearHistory');
+            if (btnClear) btnClear.textContent = translations.btnClearHistory[currentLang];
+            renderCategories();
+            updateUnitSelects();
+            renderConvHistory();
+        }
+
+        function setLang(lang) {
+            if (currentLang === lang) return;
+            currentLang = lang;
+            localStorage.setItem('convLang', lang);
+            var btns = document.querySelectorAll('.lang-btn');
+            for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+            for (var j = 0; j < btns.length; j++) {
+                if (btns[j].getAttribute('onclick').indexOf("'" + lang + "'") !== -1) {
+                    btns[j].classList.add('active'); break;
+                }
+            }
+            updateAllTranslations();
+            convertWithoutHistory();
+        }
+
+        function renderCategories() {
+            var scroll = document.getElementById('categoryScroll'), html = '', keys = Object.keys(units);
+            for (var i = 0; i < keys.length; i++) {
+                var key = keys[i], cat = units[key], activeClass = (key === currentCategory) ? ' active' : '';
+                html += '<button class="cat-btn' + activeClass + '" onclick="selectCategory(\'' + key + '\')">';
+                html += '<span class="cat-icon">' + cat.icon + '</span>' + cat.name[currentLang] + '</button>';
+            }
+            scroll.innerHTML = html;
+        }
+
+        function selectCategory(cat) { currentCategory = cat; updateUnitSelects(); convert(); renderCategories(); }
+
+        function updateUnitSelects() {
+            var ul = units[currentCategory].units, fs = document.getElementById('fromUnit'), ts = document.getElementById('toUnit');
+            if (!fs || !ts) return;
+            fs.innerHTML = ''; ts.innerHTML = '';
+            var keys = Object.keys(ul);
+            for (var i = 0; i < keys.length; i++) {
+                var key = keys[i], name = ul[key].name[currentLang];
+                fs.innerHTML += '<option value="' + key + '">' + name + '</option>';
+                ts.innerHTML += '<option value="' + key + '">' + name + '</option>';
+            }
+            if (keys.length >= 2) ts.selectedIndex = 1;
+        }
+
+        function swapUnits() {
+            var fs = document.getElementById('fromUnit'), ts = document.getElementById('toUnit');
+            if (!fs || !ts) return;
+            var tmp = fs.value; fs.value = ts.value; ts.value = tmp;
+            convert();
+        }
+
+        function setPrecision(p) {
+            precision = p; localStorage.setItem('convPrecision', p.toString());
+            var btns = document.querySelectorAll('.precision-btn');
+            for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+            var target = document.querySelector('.precision-btn[onclick="setPrecision(' + p + ')"]');
+            if (target) target.classList.add('active');
+            convert();
+        }
+
+        function convert() {
+            var fs = document.getElementById('fromUnit'), ts = document.getElementById('toUnit');
+            var input = document.getElementById('inputValue'), output = document.getElementById('outputValue');
+            if (!fs || !ts || !input || !output) return;
+            var from = fs.value, to = ts.value, val = parseFloat(input.value);
+            if (isNaN(val)) { output.textContent = '—'; return; }
+            var result = calculateResult(from, to, val);
+            if (result === null) { output.textContent = '—'; return; }
+            var formatted = result.toFixed(precision).replace(/\.?0+$/, '');
+            if (formatted === '') formatted = '0';
+            output.textContent = formatted;
+            addToConvHistory(val, from, to, formatted);
+        }
+
+        function convertWithoutHistory() {
+            var fs = document.getElementById('fromUnit'), ts = document.getElementById('toUnit');
+            var input = document.getElementById('inputValue'), output = document.getElementById('outputValue');
+            if (!fs || !ts || !input || !output) return;
+            var from = fs.value, to = ts.value, val = parseFloat(input.value);
+            if (isNaN(val)) { output.textContent = '—'; return; }
+            var result = calculateResult(from, to, val);
+            if (result === null) { output.textContent = '—'; return; }
+            var formatted = result.toFixed(precision).replace(/\.?0+$/, '');
+            if (formatted === '') formatted = '0';
+            output.textContent = formatted;
+        }
+
+        function calculateResult(from, to, val) {
+            if (currentCategory === 'temperature') {
+                var c;
+                if (from === 'c') c = val;
+                else if (from === 'f') c = (val - 32) * 5 / 9;
+                else if (from === 'k') c = val - 273.15;
+                if (to === 'c') return c;
+                else if (to === 'f') return c * 9 / 5 + 32;
+                else if (to === 'k') return c + 273.15;
+            } else {
+                var uf = units[currentCategory].units[from], ut = units[currentCategory].units[to];
+                if (!uf || !ut) return null;
+                return (val * uf.factor) / ut.factor;
+            }
+            return null;
+        }
+
+        function copyResult() {
+            var output = document.getElementById('outputValue');
+            if (!output) return;
+            var text = output.textContent;
+            if (text === '—') return;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(function() {
+                    output.style.transform = 'scale(0.9)';
+                    setTimeout(function() { output.style.transform = 'scale(1)'; }, 150);
+                });
+            }
+        }
+
+        function addToConvHistory(val, from, to, result) {
+            var ul = units[currentCategory].units;
+            var fn = ul[from] ? ul[from].name[currentLang] : from;
+            var tn = ul[to] ? ul[to].name[currentLang] : to;
+            var entry = val + ' ' + fn + ' = ' + result + ' ' + tn;
+       if (convHistoryData.length > 0 && convHistoryData[0] === entry) return;
+            convHistoryData.unshift(entry);
+            if (convHistoryData.length > 5) convHistoryData.pop();
+            localStorage.setItem('convHistoryData', JSON.stringify(convHistoryData));
+            renderConvHistory();
+        }
+
+        function renderConvHistory() {
+            var container = document.getElementById('historyList');
+            if (!container) return;
+            if (convHistoryData.length === 0) {
+                container.innerHTML = '<div class="history-item" style="color:#888;">' + translations.noHistory[currentLang] + '</div>';
+                return;
+            }
+            container.innerHTML = '';
+            for (var i = 0; i < convHistoryData.length; i++) {
+                var div = document.createElement('div');
+                div.className = 'history-item';
+                div.textContent = convHistoryData[i];
+                container.appendChild(div);
+            }
+        }
+
+        function clearConvHistory() { convHistoryData = []; localStorage.setItem('convHistoryData', JSON.stringify(convHistoryData)); renderConvHistory(); }
+
+        // Inicialização IMEDIATA
+        renderCategories();
+        updateUnitSelects();
+        setPrecision(precision);
+        setLang(currentLang);
+        convert();
+    </script>
+</body>
+</html>
